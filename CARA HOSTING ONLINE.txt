@@ -1,0 +1,132 @@
+================================================================
+  GAMA REPTILE — CARA HOSTING ONLINE (semua akun tersambung)
+================================================================
+
+INTI MASALAH (kenapa sebelumnya akun tidak nyambung saat online):
+  Aplikasi ini butuh SATU server Node (server.js) yang JALAN TERUS
+  dan menyajikan aplikasi + /api dari alamat yang SAMA. Kalau di-upload
+  ke "static hosting" (GitHub Pages, Netlify-static, Vercel-static) atau
+  layanan "serverless" (mati-hidup tiap request), /api tidak berjalan
+  sehingga tiap perangkat berdiri sendiri → akun tidak saling terhubung.
+
+  SOLUSI: deploy ke host yang MENJALANKAN Node terus-menerus. Semua
+  perangkat cukup membuka DOMAIN yang sama, lalu login — otomatis
+  tersambung (customer, pengiriman, marketplace, cashflow, akun, online/offline).
+
+FILE YANG DIPERLUKAN (upload semuanya, dalam 1 folder):
+  • server.js
+  • Gama Reptile System.html
+  • package.json
+  • Procfile
+  (gama-data.json TIDAK perlu di-upload; dibuat otomatis oleh server)
+
+----------------------------------------------------------------
+PILIHAN A — RENDER.com (gratis, paling gampang, direkomendasikan)
+----------------------------------------------------------------
+  1. Buat akun di https://render.com
+  2. Taruh folder ini ke sebuah repo GitHub (atau pakai "Deploy from Git").
+     - Buka https://github.com/new → buat repo → upload semua file di atas.
+  3. Di Render: New +  →  Web Service  →  hubungkan repo GitHub tadi.
+  4. Isi:
+       • Environment : Node
+       • Build Command : (kosongkan)
+       • Start Command : node server.js
+  5. AGAR DATA & AKUN TIDAK HILANG saat redeploy/restart:
+       • Buka tab "Disks" → Add Disk
+       • Mount Path : /data      Size : 1 GB (cukup)
+       • Buka tab "Environment" → tambah variabel:
+             DATA_DIR = /data
+  6. Klik Create Web Service. Tunggu selesai → dapat domain, mis:
+       https://gama-reptile.onrender.com/
+  7. Bagikan domain itu ke semua HP/laptop. Login → tersambung.
+
+  Catatan Render gratis: server "tidur" bila 15 menit tak dipakai;
+  buka lagi domainnya, ~30 detik nyala kembali (data aman di Disk /data).
+
+----------------------------------------------------------------
+PILIHAN B — RAILWAY.app
+----------------------------------------------------------------
+  1. https://railway.app → New Project → Deploy from GitHub repo.
+  2. Railway otomatis menjalankan "npm start" (= node server.js).
+  3. Tambah Volume, mount ke /data, lalu set Variabel: DATA_DIR=/data
+  4. Settings → Networking → Generate Domain → bagikan domainnya.
+
+----------------------------------------------------------------
+PILIHAN C — VPS / komputer sendiri yang online 24 jam
+----------------------------------------------------------------
+  1. Pasang Node.js (https://nodejs.org).
+  2. Taruh folder ini, jalankan:  node server.js
+  3. Agar bisa diakses dari internet: pakai domain + reverse proxy
+     (mis. Nginx/Caddy) ke port server, atau layanan tunnel seperti
+     Cloudflare Tunnel / ngrok:  ngrok http 3000
+     → dapat URL publik, bagikan ke semua perangkat.
+
+----------------------------------------------------------------
+PILIHAN D — PUNYA DOMAIN DI HOSTINGER (mis. gamasystem.online)
+             paket Premium/shared TIDAK bisa jalankan Node!
+----------------------------------------------------------------
+  FAKTA: Hostinger paket Premium (dan semua shared hosting) hanya untuk
+  web PHP/WordPress/HTML statis. TIDAK bisa menjalankan server Node.js
+  yang hidup terus → server.js tidak akan jalan di sana.
+
+  SOLUSI (pakai domainmu, tanpa upgrade): jalankan server di Render
+  (gratis, Pilihan A) lalu ARAHKAN domain Hostinger ke Render. Domain &
+  email tetap di Hostinger; aplikasi tampil di https://gamasystem.online
+
+  Langkah:
+  1. Deploy dulu ke Render (ikuti PILIHAN A) sampai dapat domain bawaan
+     https://xxxx.onrender.com/ dan aplikasinya sudah jalan.
+  2. Di Render → service kamu → Settings → "Custom Domains" → Add:
+       • gamasystem.online
+       • www.gamasystem.online
+     Render akan menampilkan data DNS yang harus dipasang:
+       • untuk gamasystem.online (akar/root)  → 1 record A ke IP Render
+         (mis. 216.24.57.1 — PAKAI angka PERSIS yang Render tampilkan)
+       • untuk www.gamasystem.online           → 1 record CNAME ke
+         xxxx.onrender.com
+  3. Buka hPanel Hostinger → Domains → gamasystem.online →
+     "DNS / Nameservers" → bagian DNS records:
+       • HAPUS/EDIT record A lama bernama "@" (yang menunjuk ke server
+         parkir Hostinger), ganti Points to = IP Render dari langkah 2.
+             Type: A   | Name: @   | Points to: <IP Render>  | TTL: default
+       • Tambah/edit CNAME untuk www:
+             Type: CNAME | Name: www | Target: xxxx.onrender.com | TTL: default
+       • JANGAN sentuh record MX → email @gamasystem.online tetap jalan.
+  4. Simpan. Tunggu DNS menyebar (biasanya 15 menit–2 jam, kadang lebih).
+  5. Kembali ke Render → domain akan "Verified" → SSL (https) otomatis aktif.
+  6. Buka https://gamasystem.online/api/health → tampil {"ok":true} = BERES.
+     Bagikan https://gamasystem.online ke semua perangkat → login → tersambung.
+
+  (Lebih gampang lagi: pakai SUBDOMAIN, mis. app.gamasystem.online — cukup
+   1 record CNAME "app" → xxxx.onrender.com, tanpa utak-atik record akar.)
+
+  Kalau NGOTOT semua di Hostinger: harus UPGRADE ke Hostinger VPS
+  (bukan Premium), lalu ikuti PILIHAN C (install Node + PM2 + Nginx + SSL).
+
+----------------------------------------------------------------
+PENGATURAN LEWAT ENVIRONMENT (opsional)
+----------------------------------------------------------------
+  • PORT      : port server (host biasanya mengisi otomatis).
+  • DATA_DIR  : folder penyimpanan data — ARAHKAN ke persistent
+                volume/disk saat hosting agar data & akun permanen.
+  • DATA_FILE : alternatif — path lengkap file data langsung.
+
+----------------------------------------------------------------
+PENTING soal keamanan (baca ini)
+----------------------------------------------------------------
+  • URL/domain hosting bersifat PUBLIK bagi siapa pun yang tahu
+    alamatnya. Aplikasi tetap terkunci login akun, tapi JAGA domain
+    tetap privat (bagikan hanya ke tim). Jangan sebar di publik.
+  • Login default: owner / gama123  — GANTI password owner & buat
+    akun tim begitu online (lewat menu akun di aplikasi).
+  • Kode Rahasia daftar akun ada di file "Kode Rahasia.txt".
+
+----------------------------------------------------------------
+CEK CEPAT kalau masih belum nyambung
+----------------------------------------------------------------
+  • Buka  https://DOMAINMU/api/health  → harus tampil {"ok":true,...}
+    Kalau 404/kosong → host TIDAK menjalankan server.js (masih static/
+    serverless). Pindah ke Pilihan A/B/C di atas.
+  • Semua perangkat harus buka DOMAIN yang SAMA (bukan file HTML lokal).
+  • Setelah update file, semua perangkat cukup REFRESH halaman.
+================================================================

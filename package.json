@@ -1,0 +1,13 @@
+{
+  "name": "gama-reptile-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Server sinkron Gama Reptile — membagi customer, pengiriman, marketplace, cashflow & akun antar perangkat (LAN & hosting online). Tanpa dependency.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}

@@ -1,0 +1,53 @@
+========================================================
+  GAMA REPTILE — CARA MENJALANKAN SERVER (FASE PERCOBAAN)
+========================================================
+
+Tujuan: agar data (Customer List, Leads, Pengiriman, Cashflow, Akun)
+langsung SAMA di semua perangkat. Jadi ketika Admin input, akun
+Packing & Owner ikut ter-update — cukup lewat 1 alamat IP.
+
+--------------------------------------------------------
+LANGKAH SEKALI SAJA (persiapan)
+--------------------------------------------------------
+1. Pasang Node.js di 1 komputer (yang jadi "server"):
+   - Buka https://nodejs.org  ->  unduh versi LTS  ->  install.
+
+--------------------------------------------------------
+MENJALANKAN SERVER (tiap kali mau dipakai)
+--------------------------------------------------------
+2. Buka folder ini (Gama Reptile Sistem) di terminal:
+   - Windows: klik kanan folder -> "Open in Terminal"
+     (atau buka PowerShell, ketik:  cd "lokasi folder ini" )
+3. Ketik perintah:
+        node server.js
+4. Akan muncul alamat, contoh:
+        • Perangkat ini : http://localhost:3000/
+        • HP / laptop   : http://192.168.1.10:3000/
+   (angka IP bisa berbeda-beda)
+
+--------------------------------------------------------
+MEMAKAI DI HP / LAPTOP LAIN
+--------------------------------------------------------
+5. Pastikan HP & laptop terhubung ke WiFi / jaringan yang SAMA
+   dengan komputer server.
+6. Di HP/laptop, buka browser dan ketik alamat IP tadi, contoh:
+        http://192.168.1.10:3000/
+7. Login (Owner/Admin/Packing). Sekarang semua perangkat berbagi
+   data yang sama secara otomatis (muncul tulisan "🟢 Server aktif"
+   di pojok kanan atas).
+
+--------------------------------------------------------
+CATATAN
+--------------------------------------------------------
+- Komputer server harus tetap menyala & "node server.js" tetap jalan
+  selama dipakai. Untuk berhenti: tekan Ctrl + C di terminal.
+- Data tersimpan di file "gama-data.json" (otomatis dibuat).
+  Backup file itu = backup seluruh data.
+- Ini versi PERCOBAAN (last-write-wins). Jika dua orang mengedit
+  baris yang sama persis di detik yang sama, yang tersimpan adalah
+  yang terakhir. Untuk tim kecil ini aman.
+- Jika dibuka langsung (dobel-klik file .html, bukan lewat IP),
+  aplikasi tetap jalan tapi data hanya tersimpan di perangkat itu.
+- Ingin diakses dari luar rumah/kantor (bukan 1 WiFi)? Nanti bisa
+  di-hosting ke server online — beri tahu saya untuk tahap berikutnya.
+========================================================

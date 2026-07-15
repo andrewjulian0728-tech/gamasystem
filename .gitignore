@@ -1,0 +1,4 @@
+node_modules/
+gama-data.json
+gama-data.json.tmp
+*.log
